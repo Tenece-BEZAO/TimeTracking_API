@@ -67,7 +67,8 @@ namespace Time_Tracking.DAL.Interfaces
         Task<T> LastAsync(Expression<Func<T, bool>> predicate = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, Func<IQueryable<T>, IIncludableQueryable<T, object>> include = null, bool disableTracking = true);
         T GetById(object id);
 
-        Task<T> GetByIdAsync(object id);
+        /* Task<T> GetByIdAsync(object id);*/
+        Task<T> GetByIdAsync(string id);
 
         Task<bool> AnyAsync(Expression<Func<T, bool>> predicate = null);
 

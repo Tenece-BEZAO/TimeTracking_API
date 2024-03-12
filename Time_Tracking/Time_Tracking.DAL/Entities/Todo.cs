@@ -12,11 +12,4 @@ namespace Time_Tracking.DAL.Entities
         public State State { get; set; } = State.NotStarted;
         public Priority Priority { get; set; } = Priority.Normal;
     }
-
-
-
-
- 
-
-  
 }

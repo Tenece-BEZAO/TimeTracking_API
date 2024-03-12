@@ -38,7 +38,8 @@ namespace Time_Tracking.BLL.Implementations
 
         public async Task<string> ClockInAsync(string employeeId)
         {
-            var employee = await _userManager.FindByIdAsync(employeeId);
+        
+            var employee = await _employeeRepo.GetByIdAsync(employeeId);
             if (employee == null)
             {
 
@@ -47,34 +48,26 @@ namespace Time_Tracking.BLL.Implementations
 
             var attendanceDto = new AttendanceDTO
             {
-                EmployeeId = employee.Id,
+                EmployeeId = employee.Id.ToString(),
                 ClockIn = DateTime.Now
             };
 
             var attendance = _mapper.Map<Attendance>(attendanceDto);
 
             await _attendanceRepo.AddAsync(attendance);
-
-
-            var employeeName = await _userManager.GetUserNameAsync(employee);
-
-            return $" Welcome {employeeName}, You have clocked in at {attendance.ClockIn}";
+            
+            return $" Welcome {employee.FirstName}, You have clocked in at {attendance.ClockIn}";
         }
 
 
         public async Task<string> ClockOutAsync(string employeeId)
         {
-            var user = await _userManager.FindByIdAsync(employeeId);
-            if (user == null)
+           
+            var employee = await _employeeRepo.GetByIdAsync(employeeId);
+            if (employee == null)
             {
 
                 _logger.LogError($"User with ID {employeeId} not found.");
-            }
-
-            var employee = await _employeeRepo.GetByIdAsync(int.Parse(employeeId));
-            if (employee == null)
-            {
-                throw new NotFoundException(nameof(Employee), employeeId);
             }
 
             var attendance = await _attendanceRepo.GetFirstOrDefaultAsync(
@@ -97,28 +90,31 @@ namespace Time_Tracking.BLL.Implementations
 
             await _attendanceRepo.UpdateAsync(attendance);
 
-            var employeeName = await _userManager.GetUserNameAsync(user);
-
-            return $"Employee {employeeName} has clocked out at {attendance.ClockOut}.";
+            return $"Employee {employee.FirstName} has clocked out at {attendance.ClockOut}.";
         }
 
 
 
         public async Task<UserManagerResponse> CreateTaskAsync(string employeeId, CreateTodoDTO createTodoDto)
         {
-            int employeeIdInt = Int32.Parse(employeeId);
-            var employee = await _employeeRepo.GetByIdAsync(employeeIdInt);
+          
+            var employee = await _employeeRepo.GetByIdAsync(employeeId);
             if (employee == null)
             {
                 _logger.LogError("Employee not found");
                 return new UserManagerResponse { Message = "Employee not found", IsSuccess = false };
             }
 
+
+            //createTodoDto.Id = null;
+
             var todo = _mapper.Map<Todo>(createTodoDto);
             todo.CreatedAt = DateTime.UtcNow;
             todo.Employee = employee;
 
+         
             await _todoRepo.AddAsync(todo);
+           
 
             var todoDto = _mapper.Map<TodoDTO>(todo);
 
@@ -134,10 +130,10 @@ namespace Time_Tracking.BLL.Implementations
 
 
 
-        public async Task<UserManagerResponse> StartTaskAsync(string employeeId, int todoId)
+        public async Task<UserManagerResponse> StartTaskAsync(string employeeId, string todoId)
         {
-            int employeeIdInt = Int32.Parse(employeeId);
-            var employee = await _employeeRepo.GetByIdAsync(employeeIdInt);
+           
+            var employee = await _employeeRepo.GetByIdAsync(employeeId);
             if (employee == null)
             {
 
@@ -164,8 +160,6 @@ namespace Time_Tracking.BLL.Implementations
 
             todoDto.Priority = _mapper.Map<PriorityDTO>(todo.Priority);
 
-
-
             return new UserManagerResponse
             {
 
@@ -180,7 +174,8 @@ namespace Time_Tracking.BLL.Implementations
 
         public async Task<IEnumerable<TodoDTO>> GetDailySummaryAsync(string employeeId)
         {
-            var employee = await _userManager.FindByIdAsync(employeeId);
+            // var employee = await _userManager.FindByIdAsync(employeeId);
+            var employee = await _employeeRepo.GetByIdAsync(employeeId);
             if (employee == null)
             {
                 throw new NotFoundException(nameof(Employee), employeeId);
@@ -189,7 +184,7 @@ namespace Time_Tracking.BLL.Implementations
             var today = DateTime.Today;
 
             var todos = await _todoRepo.GetAllAsync(
-                filter: t => t.Employee.Id == int.Parse(employee.Id)
+                filter: t => t.Employee.Id == employee.Id
                     && t.CreatedAt.Date == today
                     && t.State == State.InProgress, // Filter tasks that are in progress
                 include: q => q.Include(t => t.Employee));
@@ -259,8 +254,8 @@ namespace Time_Tracking.BLL.Implementations
 
         public async Task<UserManagerResponse> StopTaskAsync(string employeeId, int todoId)
         {
-            int employeeIdInt = Int32.Parse(employeeId);
-            var employee = await _employeeRepo.GetByIdAsync(employeeIdInt);
+            
+            var employee = await _employeeRepo.GetByIdAsync(employeeId);
             if (employee == null)
             {
                 throw new NotFoundException(nameof(Employee), employeeId);

@@ -10,7 +10,7 @@ namespace Time_Tracking.API.Controllers
     [ApiController]
     [Route("api")]
     [SwaggerTag("Employee Operations")]
-    public class EmployeeController : Controller
+    public class EmployeeController : ControllerBase
     {
         private readonly IEmployeeService _employeeService;
 
@@ -18,10 +18,6 @@ namespace Time_Tracking.API.Controllers
         {
             _employeeService = employeeService;
         }
-
-
-
-
 
         [HttpPost("{employeeId}/clockin")]
         [SwaggerOperation(Summary = "Clocks in an employee")]
@@ -34,8 +30,6 @@ namespace Time_Tracking.API.Controllers
             return Ok(message);
         }
 
-
-
         [HttpPost("{employeeId}/clockout")]
         [SwaggerOperation(Summary = "Clocks out an employee")]
         [SwaggerResponse(StatusCodes.Status200OK, Description = "Employee successfully clocked out", Type = typeof(SuccessResponse))]
@@ -46,10 +40,6 @@ namespace Time_Tracking.API.Controllers
             var message = await _employeeService.ClockOutAsync(employeeId);
             return Ok(message);
         }
-
-
-
-
 
         [HttpPost("{employeeId}/CreateTodos")]
         [SwaggerOperation(Summary = "Creates Todo By Employee")]
@@ -62,27 +52,16 @@ namespace Time_Tracking.API.Controllers
             return Ok(response);
         }
 
-
-
-
-
-
-
         [HttpPost("{employeeId}/todos/{todoId}/start")]
         [SwaggerOperation(Summary = "Employee Starts a Todo for the day")]
         [SwaggerResponse(StatusCodes.Status200OK, Description = "Employee successfully started a Todo", Type = typeof(SuccessResponse))]
         [SwaggerResponse(StatusCodes.Status400BadRequest, Description = "Invalid employee or Todo ID", Type = typeof(ErrorResponse))]
         [SwaggerResponse(StatusCodes.Status500InternalServerError, Description = "Internal server error", Type = typeof(ErrorResponse))]
-        public async Task<ActionResult<UserManagerResponse>> StartTask(string employeeId, int todoId)
+        public async Task<ActionResult<UserManagerResponse>> StartTask(string employeeId, string todoId)
         {
             var response = await _employeeService.StartTaskAsync(employeeId, todoId);
             return Ok(response);
         }
-
-
-
-
-
 
         [HttpGet("{employeeId}/todos/dailySummary")]
         [SwaggerOperation(Summary = "Get Todo Summary for the day")]
@@ -95,9 +74,6 @@ namespace Time_Tracking.API.Controllers
             return Ok(todoDtos);
         }
 
-
-
-
         [HttpGet("{employeeId}/todos/importPendingTodos")]
         [SwaggerOperation(Summary = "Import Pending Todos")]
         [SwaggerResponse(StatusCodes.Status200OK, Description = "Employee successfully imported Pending Todos", Type = typeof(SuccessResponse))]
@@ -108,9 +84,6 @@ namespace Time_Tracking.API.Controllers
             var pendingTodos = await _employeeService.ImportPendingTasksAsync(employeeId);
             return Ok(pendingTodos);
         }
-
-
-
 
         [HttpPost("{employeeId}/todos/stop")]
         [SwaggerOperation(Summary = "Stop Todos in Progress")]

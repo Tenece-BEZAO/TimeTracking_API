@@ -12,7 +12,6 @@ namespace Time_Tracking.API.Extensions
 {
     public static class ServiceExtensions
     {
-
         public static void ConfigureCors(this IServiceCollection services) =>
           services.AddCors(options =>
           {
@@ -21,18 +20,12 @@ namespace Time_Tracking.API.Extensions
               .AllowAnyMethod()
               .AllowAnyHeader());
           });
-
-
         public static void ConfigureIISIntegration(this IServiceCollection services) =>
           services.Configure<IISOptions>(options =>
           {
-
           });
-
         public static void ConfigureLoggerService(this IServiceCollection services) =>
           services.AddSingleton<ILoggerManager, LoggerManager>();
-
-
 
         public static void ConfigureSqlContext(this IServiceCollection services, IConfiguration configuration) =>
             services.AddDbContext<Time_Tracking_DbContext>(opts =>
@@ -40,15 +33,10 @@ namespace Time_Tracking.API.Extensions
 
         public static void ConfigureServices(this IServiceCollection services)
         {
-
-
             services.AddScoped<IUnitOfWork, UnitOfWork<Time_Tracking_DbContext>>();
-
-
             services.AddIdentity<ApplicationUser, IdentityRole>()
                     .AddEntityFrameworkStores<Time_Tracking_DbContext>()
                     .AddDefaultTokenProviders();
-
             services.AddScoped<IEmployeeService, EmployeeService>();
         }
 

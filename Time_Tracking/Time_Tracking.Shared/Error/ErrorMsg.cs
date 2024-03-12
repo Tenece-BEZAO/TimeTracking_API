@@ -1,8 +1,5 @@
 ﻿namespace Time_Tracking.Shared.Error
 {
-
-    //custom error msg for authentication
-    //chukwuma might need these
     public static class ErrorMsg
     {
 

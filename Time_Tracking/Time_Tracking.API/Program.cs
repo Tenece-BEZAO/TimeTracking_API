@@ -13,22 +13,12 @@ namespace Time_Tracking.API
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
-
             LogManager.LoadConfiguration(string.Concat(Directory.GetCurrentDirectory(), "/nlog.config"));
-
-
-
             builder.Services.ConfigureCors();
             builder.Services.ConfigureIISIntegration();
             builder.Services.ConfigureLoggerService();
             builder.Services.ConfigureSqlContext(builder.Configuration);
             builder.Services.ConfigureServices();
-
-
-
-
-
             builder.Services.AddSwaggerGen(sw =>
             {
 
@@ -36,26 +26,14 @@ namespace Time_Tracking.API
                 sw.SwaggerDoc("v1", new OpenApiInfo { Title = "TimeTrackingAPI", Version = "1.0" });
             });
 
-            
-
-
-
             builder.Services.AddAutoMapper(Assembly.Load("Time_Tracking.BLL"));
-
-
             builder.Services.AddControllers();
-
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
-
             var app = builder.Build();
-
-
-
             var logger = app.Services.GetRequiredService<ILoggerManager>();
             app.ConfigureExceptionHandler(logger);
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -63,24 +41,16 @@ namespace Time_Tracking.API
             }
 
             app.UseStaticFiles();
-
             app.UseHttpsRedirection();
-
             app.UseForwardedHeaders(new ForwardedHeadersOptions
             {
                 ForwardedHeaders = ForwardedHeaders.All
             });
             app.UseCors("CorsPolicy");
-
-
             app.UseRouting();
             app.UseAuthentication();
-
             app.UseAuthorization();
-
-
             app.MapControllers();
-
             app.Run();
         }
     }

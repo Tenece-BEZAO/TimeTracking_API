@@ -9,10 +9,11 @@ namespace Time_Tracking.BLL.Interfaces
     {
 
         Task<string> ClockInAsync(string employeeId);
+    
         Task<string> ClockOutAsync(string employeeId);
 
         Task<UserManagerResponse> CreateTaskAsync(string employeeId, CreateTodoDTO createTodoDto);
-        Task<UserManagerResponse> StartTaskAsync(string employeeId, int todoId);
+        Task<UserManagerResponse> StartTaskAsync(string employeeId, string todoId);
         Task<UserManagerResponse> StopTaskAsync(string employeeId, int TodoId);
         Task<IEnumerable<TodoDTO>> GetDailySummaryAsync(string employeeId);
 

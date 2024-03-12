@@ -9,9 +9,6 @@ namespace Time_Tracking.DAL.Entities
         public Time_Tracking_DbContext(DbContextOptions<Time_Tracking_DbContext> options) : base(options)
         {
         }
-
-      
-
         public DbSet<Attendance> Attendances { get; set; }
         public DbSet<Todo> Todos { get; set; }
 
@@ -55,7 +52,6 @@ namespace Time_Tracking.DAL.Entities
             modelBuilder.Entity<Todo>()
                 .Property(t => t.Priority)
                 .HasConversion<string>();
-
             modelBuilder.Entity<Employee>()
                 .HasOne(e => e.User)
                 .WithMany()

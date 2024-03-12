@@ -362,12 +362,25 @@ namespace Time_Tracking.BLL.Implementations
             return _dbSet.Find(id);
         }
 
-        public virtual async Task<T> GetByIdAsync(object id)
+        /*  public virtual async Task<T> GetByIdAsync(object id)
+          {
+              return await _dbSet.FindAsync(id);
+          }*/
+
+        public virtual async Task<T> GetByIdAsync(string id)
         {
-            return await _dbSet.FindAsync(id);
+            var convertedId = ConvertId(id); 
+            return await _dbSet.FindAsync(convertedId);
         }
 
-      
+        private int ConvertId(string id)
+        {
+           
+            return int.Parse(id);
+        }
+
+
+
         public virtual IQueryable<T> GetQueryable(Expression<Func<T, bool>> predicate = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null, int? skip = null, int? take = null, Func<IQueryable<T>, IIncludableQueryable<T, object>> include = null)
         {
             try
